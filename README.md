@@ -57,6 +57,18 @@ $ npm run start:dev
 ...
 ```
 
+## Frontend de gestión (Bootstrap 5)
+
+La aplicación sirve el frontend estático desde la raíz (`/`). Para abrirlo en desarrollo,
+inicia NestJS con `npm run start:dev` y visita `http://localhost:<PORT>/`. El sitio usa
+Bootstrap 5 desde jsDelivr y JavaScript vanilla organizado en clases (`ApiClient`,
+`AuthService`, `PlaceService` y `PlacesPage`).
+
+La primera pantalla funcional permite iniciar sesión y gestionar lugares: consultar,
+filtrar la página actual, paginar, crear, editar y realizar la eliminación lógica. Las
+solicitudes se envían a la API bajo `/cult`; el token se conserva en `sessionStorage`.
+El frontend requiere conexión a internet para descargar Bootstrap desde el CDN.
+
 ## Build 🚀
 
 📦 Run the following to build the application for distribution

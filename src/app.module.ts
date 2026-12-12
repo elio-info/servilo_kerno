@@ -25,12 +25,18 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalInterceptor } from './modules/common/interceptors/Global.interceptor';
 import { TrazasService } from './cultura/trazas/trazas.service';
 import { TrazasModule } from './cultura/trazas/trazas.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 
  
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+    }),
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'public'),
+      exclude: ['/cult/:path*'],
     }),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],

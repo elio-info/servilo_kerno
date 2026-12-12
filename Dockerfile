@@ -13,6 +13,7 @@ RUN npm ci
 
 # Copiar código fuente
 COPY src ./src
+COPY public ./public
 
 # Compilar la aplicación
 RUN npm run build
@@ -30,6 +31,7 @@ RUN addgroup -g 1001 -S nodejs && \
 COPY --from=builder --chown=nestjs:nodejs /app/dist ./dist
 COPY --from=builder --chown=nestjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/package*.json ./
+COPY --from=builder --chown=nestjs:nodejs /app/public ./public
 
 # Crear directorio para certificados con permisos correctos
 # El volumen montará ./cert del host aquí
