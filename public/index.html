@@ -48,8 +48,9 @@
         </a>
         <div class="sidebar-label">MENÚ PRINCIPAL</div>
         <nav class="nav flex-column">
-          <a class="nav-link" href="#resumen">Resumen</a>
-          <a class="nav-link active" href="#lugares">Lugares</a>
+          <a class="nav-link active" href="#places-view" data-page="places">Lugares</a>
+          <a class="nav-link" href="#charges-view" data-page="charges">Cargos</a>
+          <a class="nav-link" href="#categories-view" data-page="categories">Categorías</a>
         </nav>
         <div class="sidebar-note mt-auto">
           <span class="status-dot"></span>
@@ -61,7 +62,7 @@
         <header class="topbar">
           <div>
             <div class="eyebrow">ADMINISTRACIÓN</div>
-            <h1 class="h5 mb-0 fw-bold">Gestión de lugares</h1>
+            <h1 id="page-title" class="h5 mb-0 fw-bold">Gestión de lugares</h1>
           </div>
           <div class="d-flex align-items-center gap-3">
             <span id="current-user" class="small text-secondary"></span>
@@ -71,7 +72,8 @@
           </div>
         </header>
 
-        <main id="lugares" class="content-area">
+        <main class="content-area">
+          <section id="places-view">
           <div id="page-alert" class="alert d-none" role="alert"></div>
           <section class="welcome-row">
             <div>
@@ -151,8 +153,272 @@
           <p class="small text-secondary mt-3 mb-0">
             La eliminación es lógica: los registros se conservan en la base de datos.
           </p>
+          </section>
+
+          <section id="charges-view" class="d-none">
+            <div id="charge-page-alert" class="alert d-none" role="alert"></div>
+            <section class="welcome-row">
+              <div>
+                <p class="text-secondary mb-1">Seguridad</p>
+                <h2 class="h3 fw-bold mb-1">Cargos</h2>
+                <p class="text-secondary mb-0">Asigna categorías de acceso a entidades y cargos.</p>
+              </div>
+              <button id="new-charge-button" class="btn btn-primary" type="button">
+                <span aria-hidden="true">+</span> Nuevo cargo
+              </button>
+            </section>
+
+            <section class="row g-3 my-2" aria-label="Resumen de cargos">
+              <div class="col-sm-6 col-xl-4">
+                <article class="summary-card">
+                  <span class="summary-icon">C</span>
+                  <div>
+                    <p class="small text-secondary mb-1">Cargos en esta página</p>
+                    <strong id="charge-count" class="fs-4">—</strong>
+                  </div>
+                </article>
+              </div>
+              <div class="col-sm-6 col-xl-4">
+                <article class="summary-card">
+                  <span class="summary-icon summary-icon-green">E</span>
+                  <div>
+                    <p class="small text-secondary mb-1">Entidades disponibles</p>
+                    <strong id="charge-entity-count" class="fs-4">—</strong>
+                  </div>
+                </article>
+              </div>
+              <div class="col-sm-6 col-xl-4">
+                <article class="summary-card">
+                  <span class="summary-icon">A</span>
+                  <div>
+                    <p class="small text-secondary mb-1">Categorías disponibles</p>
+                    <strong id="charge-category-count" class="fs-4">—</strong>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="data-card">
+              <div class="data-card-header">
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Directorio de cargos</h3>
+                  <p class="small text-secondary mb-0">Los cargos pueden tener categorías y entidades subordinadas.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <label class="visually-hidden" for="charge-filter">Filtrar cargos</label>
+                  <input id="charge-filter" class="form-control form-control-sm filter-input"
+                    type="search" placeholder="Filtrar esta página">
+                  <button id="charge-refresh-button" class="btn btn-outline-secondary btn-sm" type="button">
+                    Actualizar
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Cargo</th>
+                      <th scope="col">Entidad</th>
+                      <th scope="col">Categorías de acceso</th>
+                      <th scope="col">Entidades subordinadas</th>
+                      <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="charge-table-body">
+                    <tr><td colspan="5" class="text-center text-secondary py-5">Cargando cargos...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <footer class="table-footer">
+                <span id="charge-page-label" class="small text-secondary">Página 1</span>
+                <div class="d-flex gap-2">
+                  <button id="charge-previous-page" class="btn btn-outline-secondary btn-sm" type="button">
+                    Anterior
+                  </button>
+                  <button id="charge-next-page" class="btn btn-outline-secondary btn-sm" type="button">
+                    Siguiente
+                  </button>
+                </div>
+              </footer>
+            </section>
+          </section>
+
+          <section id="categories-view" class="d-none">
+            <div id="category-page-alert" class="alert d-none" role="alert"></div>
+            <section class="welcome-row">
+              <div>
+                <p class="text-secondary mb-1">Seguridad</p>
+                <h2 class="h3 fw-bold mb-1">Categorías de acceso</h2>
+                <p class="text-secondary mb-0">Define grupos de permisos y sus puntos de acceso.</p>
+              </div>
+              <button id="new-category-button" class="btn btn-primary" type="button">
+                <span aria-hidden="true">+</span> Nueva categoría
+              </button>
+            </section>
+
+            <section class="row g-3 my-2" aria-label="Resumen de categorías">
+              <div class="col-sm-6 col-xl-4">
+                <article class="summary-card">
+                  <span class="summary-icon summary-icon-green">A</span>
+                  <div>
+                    <p class="small text-secondary mb-1">Categorías en esta página</p>
+                    <strong id="category-count" class="fs-4">—</strong>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="data-card">
+              <div class="data-card-header">
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Catálogo de categorías</h3>
+                  <p class="small text-secondary mb-0">Cada categoría puede contener varios endpoints autorizados.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <label class="visually-hidden" for="category-filter">Filtrar categorías</label>
+                  <input id="category-filter" class="form-control form-control-sm filter-input"
+                    type="search" placeholder="Filtrar esta página">
+                  <button id="category-refresh-button" class="btn btn-outline-secondary btn-sm" type="button">
+                    Actualizar
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Categoría</th>
+                      <th scope="col">Título del menú</th>
+                      <th scope="col">Ruta</th>
+                      <th scope="col">Endpoints</th>
+                      <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="category-table-body">
+                    <tr><td colspan="5" class="text-center text-secondary py-5">Cargando categorías...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <footer class="table-footer">
+                <span id="category-page-label" class="small text-secondary">Página 1</span>
+                <div class="d-flex gap-2">
+                  <button id="category-previous-page" class="btn btn-outline-secondary btn-sm" type="button">
+                    Anterior
+                  </button>
+                  <button id="category-next-page" class="btn btn-outline-secondary btn-sm" type="button">
+                    Siguiente
+                  </button>
+                </div>
+              </footer>
+            </section>
+          </section>
         </main>
       </section>
+    </div>
+
+    <div class="modal fade" id="charge-modal" tabindex="-1" aria-labelledby="charge-modal-title"
+      aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <form id="charge-form" novalidate>
+            <div class="modal-header">
+              <div>
+                <p class="eyebrow mb-1">SEGURIDAD</p>
+                <h2 id="charge-modal-title" class="modal-title fs-5 fw-bold">Nuevo cargo</h2>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <div id="charge-form-alert" class="alert alert-danger d-none" role="alert"></div>
+              <div class="mb-3">
+                <label for="charge-name" class="form-label">Nombre del cargo</label>
+                <input id="charge-name" class="form-control" minlength="3" required>
+                <div class="invalid-feedback">Escribe al menos 3 caracteres.</div>
+              </div>
+              <div class="mb-4">
+                <label for="charge-entity" class="form-label">Entidad responsable</label>
+                <select id="charge-entity" class="form-select" required>
+                  <option value="">Selecciona una entidad</option>
+                </select>
+                <div class="invalid-feedback">Selecciona una entidad.</div>
+              </div>
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label fw-semibold mb-0">Categorías de acceso</label>
+                  <span id="charge-access-count" class="small text-secondary">0 seleccionadas</span>
+                </div>
+                <div id="charge-access-options" class="permission-options"></div>
+                <div class="form-text">Selecciona al menos una categoría.</div>
+              </div>
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label fw-semibold mb-0">Entidades subordinadas</label>
+                  <span id="charge-subord-count" class="small text-secondary">0 seleccionadas</span>
+                </div>
+                <div id="charge-subord-options" class="permission-options"></div>
+                <div class="form-text">Opcional. No se puede seleccionar la entidad responsable.</div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button id="charge-modal-save" class="btn btn-primary" type="submit">Guardar cargo</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="category-modal" tabindex="-1" aria-labelledby="category-modal-title"
+      aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <form id="category-form" novalidate>
+            <div class="modal-header">
+              <div>
+                <p class="eyebrow mb-1">SEGURIDAD</p>
+                <h2 id="category-modal-title" class="modal-title fs-5 fw-bold">Nueva categoría</h2>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <div id="category-form-alert" class="alert alert-danger d-none" role="alert"></div>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label for="category-name" class="form-label">Nombre interno</label>
+                  <input id="category-name" class="form-control" minlength="3" required>
+                  <div class="invalid-feedback">Escribe al menos 3 caracteres.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="category-title" class="form-label">Título del menú</label>
+                  <input id="category-title" class="form-control" minlength="3" required>
+                  <div class="invalid-feedback">Escribe al menos 3 caracteres.</div>
+                </div>
+                <div class="col-12">
+                  <label for="category-link" class="form-label">Ruta del menú</label>
+                  <input id="category-link" class="form-control" minlength="3"
+                    placeholder="/gestion/usuarios" required>
+                  <div class="invalid-feedback">Escribe una ruta de al menos 3 caracteres.</div>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                  <h3 class="h6 fw-semibold mb-1">Puntos de acceso</h3>
+                  <p class="small text-secondary mb-0">Configura método HTTP, ruta y nombre del permiso.</p>
+                </div>
+                <button id="add-api-point-button" class="btn btn-outline-primary btn-sm" type="button">
+                  Añadir endpoint
+                </button>
+              </div>
+              <div id="api-points-container"></div>
+              <p class="small text-secondary mb-0">Puedes guardar la categoría sin endpoints y agregarlos después.</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button id="category-modal-save" class="btn btn-primary" type="submit">Guardar categoría</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
 
     <div class="modal fade" id="place-modal" tabindex="-1" aria-labelledby="place-modal-title"

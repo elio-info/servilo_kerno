@@ -18,11 +18,12 @@ export class CreateChargeDto {
 
   @IsArray({message:'no vacio'})
   @IsNotEmpty({message:'no vacio'})
-  access: Categorie_Entity[]
+  access: Categorie_Entity[];
 
   @IsArray()
+  @IsMongoId({ each: true })
   @ApiProperty({default:[]})
   // @IsNotEmpty({message:'no vacio'})
-  @IsRelationShipWith(EntityModel)  
-  subord: ObjectId[]
+  @IsRelationShipWith(EntityModel, { each: true })
+  subord: ObjectId[];
 }

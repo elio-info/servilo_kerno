@@ -62,12 +62,19 @@ $ npm run start:dev
 La aplicación sirve el frontend estático desde la raíz (`/`). Para abrirlo en desarrollo,
 inicia NestJS con `npm run start:dev` y visita `http://localhost:<PORT>/`. El sitio usa
 Bootstrap 5 desde jsDelivr y JavaScript vanilla organizado en clases (`ApiClient`,
-`AuthService`, `PlaceService` y `PlacesPage`).
+`AuthService`, `PlaceService`, `PlacesPage`, `ChargeService`, `ChargesPage`,
+`CategorieService` y `CategoriesPage`).
 
 La primera pantalla funcional permite iniciar sesión y gestionar lugares: consultar,
 filtrar la página actual, paginar, crear, editar y realizar la eliminación lógica. Las
 solicitudes se envían a la API bajo `/cult`; el token se conserva en `sessionStorage`.
 El frontend requiere conexión a internet para descargar Bootstrap desde el CDN.
+
+El panel también incluye las pantallas de **Cargos** y **Categorías de acceso**. Los cargos
+se relacionan con una entidad, categorías de acceso y entidades subordinadas; las categorías
+permiten configurar sus puntos de acceso (método, ruta, título y estado).
+Consulta la [documentación detallada del frontend](docs/frontend-panel-gestion.doc) para ver
+la arquitectura, los contratos de API y las consideraciones de ejecución.
 
 ## Build 🚀
 

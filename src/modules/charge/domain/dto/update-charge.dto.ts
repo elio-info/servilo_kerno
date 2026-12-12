@@ -35,8 +35,9 @@ export class UpdateChargeDto {
 
     @IsOptional()
     @IsArray()
+    @IsMongoId({ each: true })
     @ApiProperty({default:[]})
     // @IsNotEmpty({message:'no vacio'})
-    @IsRelationShipWith(EntityModel)  
+    @IsRelationShipWith(EntityModel, { each: true })
     subord: ObjectId[]
 }

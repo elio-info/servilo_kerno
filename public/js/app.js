@@ -1,5 +1,9 @@
 import { ApiClient } from './api-client.js';
 import { AuthService } from './auth-service.js';
+import { CategorieService } from './categorie-service.js';
+import { CategoriesPage } from './categories-page.js';
+import { ChargeService } from './charge-service.js';
+import { ChargesPage } from './charges-page.js';
 import { PlaceService } from './place-service.js';
 import { PlacesPage } from './places-page.js';
 
@@ -9,12 +13,36 @@ export class DashboardApp {
     this.dashboardView = document.getElementById('dashboard-view');
     this.loginForm = document.getElementById('login-form');
     this.loginButton = document.getElementById('login-button');
+    this.pageTitle = document.getElementById('page-title');
     this.apiClient = new ApiClient('/cult', () => this.handleExpiredSession());
     this.authService = new AuthService(this.apiClient);
     this.placeService = new PlaceService(this.apiClient);
-    this.placesPage = null;
+    this.chargeService = new ChargeService(this.apiClient);
+    this.categorieService = new CategorieService(this.apiClient);
+    this.pages = {
+      places: new PlacesPage(this.placeService, () => this.handleExpiredSession(false)),
+      charges: new ChargesPage(this.chargeService),
+      categories: new CategoriesPage(this.categorieService),
+    };
+    this.pageViews = {
+      places: document.getElementById('places-view'),
+      charges: document.getElementById('charges-view'),
+      categories: document.getElementById('categories-view'),
+    };
+    this.pageTitles = {
+      places: 'Gestión de lugares',
+      charges: 'Gestión de cargos',
+      categories: 'Gestión de categorías',
+    };
+    this.initializedPages = new Set();
 
     this.loginForm.addEventListener('submit', (event) => this.login(event));
+    document.querySelectorAll('[data-page]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        this.activatePage(link.dataset.page);
+      });
+    });
   }
 
   async start() {
@@ -50,13 +78,34 @@ export class DashboardApp {
     this.dashboardView.classList.remove('d-none');
     document.getElementById('current-user').textContent =
       `Usuario: ${sessionStorage.getItem('kultura_username') || ''}`;
-    this.placesPage = new PlacesPage(this.placeService, () => this.handleExpiredSession(false));
-    await this.placesPage.initialize();
+    await this.activatePage('places');
+  }
+
+  async activatePage(pageName) {
+    if (!this.pageViews[pageName]) {
+      return;
+    }
+
+    for (const [name, view] of Object.entries(this.pageViews)) {
+      view.classList.toggle('d-none', name !== pageName);
+    }
+    document.querySelectorAll('[data-page]').forEach((link) => {
+      link.classList.toggle('active', link.dataset.page === pageName);
+    });
+    this.pageTitle.textContent = this.pageTitles[pageName];
+
+    if (!this.initializedPages.has(pageName)) {
+      this.initializedPages.add(pageName);
+      await this.pages[pageName].initialize();
+    }
   }
 
   handleExpiredSession(showMessage = true) {
     this.authService.logout();
-    this.placesPage = null;
+    this.initializedPages.clear();
+    for (const modalId of ['place-modal', 'charge-modal', 'category-modal']) {
+      bootstrap.Modal.getInstance(document.getElementById(modalId))?.hide();
+    }
     this.dashboardView.classList.add('d-none');
     this.loginView.classList.remove('d-none');
     if (showMessage) {

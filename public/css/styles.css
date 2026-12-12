@@ -263,6 +263,29 @@ body {
   box-shadow: 0 0 0 0.2rem rgb(49 88 213 / 12%);
 }
 
+.permission-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0.5rem;
+  max-height: 220px;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #fbfcfe;
+}
+
+.permission-option {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.api-point-row {
+  background: #fbfcfe;
+}
+
 @media (max-width: 767.98px) {
   .app-layout {
     grid-template-columns: 1fr;
@@ -281,6 +304,17 @@ body {
 
   .sidebar .nav {
     flex-direction: row !important;
+    flex-wrap: wrap;
+  }
+
+  .sidebar .nav-link {
+    flex: 1;
+    text-align: center;
+    padding: 0.55rem 0.35rem;
+  }
+
+  .sidebar .nav-link::before {
+    margin-right: 0.25rem;
   }
 
   .topbar,
