@@ -1,6 +1,8 @@
+import { Injectable } from "@nestjs/common";
 import { ValidationArguments } from "class-validator";
 import { Model } from "mongoose";
 import { TrazasService } from "src/cultura/trazas/trazas.service";
+import { PlaceRepository } from "src/modules/place/domain/repository/place.repository";
 //extends Error
 export class DuplicatedValueError  {
   moduleScc: string;
@@ -43,7 +45,8 @@ export async function SearchDuplicate_KeysValue(module,model ,att_2_compare,valu
               .find(qwerty)
               .exec()
                             
-  console.log('buscarDupKey -',todos);  
+  console.log('buscarDupKey -',todos);   
+  console.log('buscarDupKey length -',todos.length); 
   if(todos.length>0)  
     { 
       let err=new DuplicatedValueError(module);
@@ -54,6 +57,15 @@ export async function SearchDuplicate_KeysValue(module,model ,att_2_compare,valu
     }
     return traza;     
 }
+
+export function isDuplicate_SchemaError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
+}
+
+export function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 
 export async function SearchDuplicate_NameValue(modname:string,mod ,att_2_compare,value_2_compare, traza:TrazasService):Promise <TrazasService>{
   let todos= await mod

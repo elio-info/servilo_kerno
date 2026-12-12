@@ -8,7 +8,11 @@ import { PlaceRepository } from '../domain/repository/place.repository';
 import { PlaceDocument, PlaceModel } from './place.schema';
 import { CreatePlaceDto } from '../domain/dto/create-place.dto';
 import { UpdatePlaceDto } from '../domain/dto/update-place.dto';
-import { SearchDuplicate_KeysValue } from 'src/modules/common/errors/duplicated-value.error';
+import {
+  getErrorMessage,
+  isDuplicate_SchemaError,
+  SearchDuplicate_KeysValue,
+} from 'src/modules/common/errors/duplicated-value.error';
 import { Place } from '../domain/entities/place.entity';
 import { extractMunicipality } from '../../common/extractors';
 import { IsRelationshipProvider } from 'src/modules/common/helpers/customIdValidation';
@@ -50,10 +54,10 @@ private cstvldt: IsRelationshipProvider;
 
   async create(place: CreatePlaceDto, traza:TrazasService): Promise<Place|string> {
     
-    let crt_dual=await SearchDuplicate_KeysValue(this.MODULE,this.placeModel,['name','municipalitity'],[place.name,place.municipality],traza)
-    
+    let crt_dual=await SearchDuplicate_KeysValue(this.MODULE,this.placeModel,['name','municipality'],[place.name,place.municipality],traza)
+    console.log('crt_dual',crt_dual.trazaDTO.error);
         if (crt_dual.trazaDTO.error !='Ok')       
-          return crt_dual.trazaDTO.error.toString();   
+          return 'Ya existe un lugar con ese nombre en ese municipio';
         
             try {
               let plc=await new this.placeModel(place).save();
@@ -70,7 +74,10 @@ private cstvldt: IsRelationshipProvider;
               console.log('error salva crear el lugar',error);            
               traza.trazaDTO.error=error;
               traza.save()
-              return error.toString();  
+              if (isDuplicate_SchemaError(error)) {
+                return 'Ya existe un lugar con ese nombre en ese municipio';
+              }
+              return getErrorMessage(error);
             }         
         
   }
@@ -93,14 +100,26 @@ private cstvldt: IsRelationshipProvider;
     let bf=await this.findOne(place.id);
     traza.trazaDTO.before=bf;  
     
-    const plc = await this.placeModel.findOneAndUpdate(
-      { _id: place.id, ...this.IS_NOT_DELETED },
-      place,
-      {
-        new: true,
-        populate: this.POPULATE_QUERY,
-      },
-    );
+    let plc: PlaceDocument | null;
+    try {
+      plc = await this.placeModel.findOneAndUpdate(
+        { _id: place.id, ...this.IS_NOT_DELETED },
+        place,
+        {
+          new: true,
+          populate: this.POPULATE_QUERY,
+        },
+      );
+    } catch (error) {
+      if (!isDuplicate_SchemaError(error)) {
+        throw error;
+      }
+
+      traza.trazaDTO.error=error;
+      traza.trazaDTO.update='';
+      traza.save();
+      return 'Ya existe un lugar con ese nombre en ese municipio';
+    }
 
     if (!plc) {
       let err=new Error('Problema con actualizacion de lugar ')

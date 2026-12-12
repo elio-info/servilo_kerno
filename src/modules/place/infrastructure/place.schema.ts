@@ -27,3 +27,4 @@ export class PlaceModel {
 }
 
 export const PlaceSchema = SchemaFactory.createForClass(PlaceModel);
+PlaceSchema.index({ name: 1, municipality: 1 }, { unique: true });
