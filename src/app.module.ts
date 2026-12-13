@@ -25,6 +25,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalInterceptor } from './modules/common/interceptors/Global.interceptor';
 import { TrazasService } from './cultura/trazas/trazas.service';
 import { TrazasModule } from './cultura/trazas/trazas.module';
+import { MetricsModule } from './modules/metrics/metrics.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 
@@ -53,6 +54,7 @@ import { join } from 'path';
     AuthModule,
     // mio modulos ----------------
     TrazasModule,
+    MetricsModule,
     // fin mio modulos ----------------
     ErrorModule,
     ProvinceModule,    
