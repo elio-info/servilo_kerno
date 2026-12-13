@@ -567,7 +567,7 @@ export class Control_ActividadCultural_Service {
     }
     try {
 
-      let upd= this.toEntity(await this.cntrl_actvcultMdl.findByIdAndUpdate(updateControlActcultDto,{new:true}) )
+      let upd= this.toEntity(await this.cntrl_actvcultMdl.findByIdAndUpdate(updateControlActcultDto.id,updateControlActcultDto,{new:true}) )
       traza.trazaDTO.update=upd
       return upd;
     } catch (error) {
